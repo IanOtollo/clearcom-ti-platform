@@ -263,7 +263,24 @@ async def fetch_cisa_kev_data():
 # MAIN ENDPOINTS
 # =============================================================================
 
-@app.get("/", tags=["System"])
+@app.get("/", response_class=HTMLResponse, tags=["System"])
+async def root():
+    """Serve the web interface"""
+    try:
+        with open("index.html", "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return """
+        <html>
+            <body>
+                <h1>ClearCom Threat Intelligence Platform</h1>
+                <p>Web interface file not found. Please ensure index.html is in the same directory as main.py</p>
+                <p><a href="/docs">View API Documentation</a></p>
+            </body>
+        </html>
+        """
+
+@app.get("/health", tags=["System"])
 def health_check():
     """System health check and info"""
     return {
