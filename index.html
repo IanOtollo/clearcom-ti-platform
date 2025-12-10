@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearCom Threat Intelligence Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1a4d8f;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .powered-by {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #1a4d8f;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: monospace;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .result.safe {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .result.malicious {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+
+        .result-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .result.safe .result-title {
+            color: #155724;
+        }
+
+        .result.malicious .result-title {
+            color: #721c24;
+        }
+
+        .result-details {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .badge.safe {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge.malicious {
+            background: #dc3545;
+            color: white;
+        }
+
+        .features {
+            grid-column: 1 / -1;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature-card h3 {
+            color: #1a4d8f;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            display: none;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .demo-info {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .demo-info strong {
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo"> ClearCom Threat Intelligence Platform</div>
+            <div class="tagline">Email Security & Real-Time Threat Intelligence</div>
+            <div class="powered-by">Powered by CTI API Technology | Licensed to ClearCom Kenya Ltd</div>
+        </div>
+
+        <!-- Demo Info -->
+        <div class="demo-info">
+            <strong> Demo API Key:</strong> clearcom-demo-key-2025 (Pre-configured below)
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Single URL Check -->
+            <div class="card">
+                <h2> Check Single URL</h2>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">
+                    Verify if a URL is malicious (phishing/malware). Used by email security filters.
+                </p>
+                
+                <div class="input-group">
+                    <label>API Key</label>
+                    <input type="text" id="apiKey1" value="clearcom-demo-key-2025" placeholder="Enter API key">
+                </div>
+
+                <div class="input-group">
+                    <label>URL to Check</label>
+                    <input type="text" id="urlToCheck" placeholder="https://example.com" 
+                           value="">
+                </div>
+
+                <button class="btn" onclick="checkSingleURL()">Check URL</button>
+
+                <div class="loading" id="loading1">
+                    <div class="spinner"></div>
+                    <div>Checking against threat databases...</div>
+                </div>
+
+                <div class="result" id="result1"></div>
+            </div>
+
+            <!-- Bulk URL Check -->
+            <div class="card">
+                <h2> Bulk URL Check (Email Scan)</h2>
+                <p style="color: #666; margin-bottom: 20px; font-size: 14px;">
+                    Check multiple URLs at once. Simulates scanning an email with multiple links.
+                </p>
+
+                <div class="input-group">
+                    <label>API Key</label>
+                    <input type="text" id="apiKey2" value="clearcom-demo-key-2025" placeholder="Enter API key">
+                </div>
+
+                <div class="input-group">
+                    <label>URLs (one per line)</label>
+                    <textarea id="urlsToCheck" placeholder="https://example1.com&#10;https://example2.com&#10;https://example3.com"></textarea>
+                </div>
+
+                <button class="btn" onclick="checkBulkURLs()">Scan Email URLs</button>
+
+                <div class="loading" id="loading2">
+                    <div class="spinner"></div>
+                    <div>Scanning multiple URLs...</div>
+                </div>
+
+                <div class="result" id="result2"></div>
+            </div>
+
+            <!-- Features -->
+            <div class="card features">
+                <h2> Platform Capabilities</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3> Email Security</h3>
+                        <p>Real-time phishing URL detection. Blocks malicious links before they reach users.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3> Multiple Sources</h3>
+                        <p>Aggregates threat data from URLhaus, ThreatFox, CISA KEV, and AlienVault OTX.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3> Fast Response</h3>
+                        <p>Sub-2-second response times with intelligent 5-minute caching.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3> Vulnerability Intel</h3>
+                        <p>Identifies actively exploited CVEs for patch prioritization.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+
+        async function checkSingleURL() {
+            const apiKey = document.getElementById('apiKey1').value;
+            const url = document.getElementById('urlToCheck').value;
+            const loading = document.getElementById('loading1');
+            const result = document.getElementById('result1');
+
+            if (!apiKey || !url) {
+                alert('Please enter both API key and URL');
+                return;
+            }
+
+            // Show loading
+            loading.style.display = 'block';
+            result.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/email-security/check-url?url=${encodeURIComponent(url)}`, {
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`
+                    }
+                });
+
+                const data = await response.json();
+                
+                // Hide loading
+                loading.style.display = 'none';
+
+                // Show result
+                result.style.display = 'block';
+                result.className = `result ${data.threat_level}`;
+
+                if (data.threat_level === 'malicious') {
+                    result.innerHTML = `
+                        <div class="result-title"> MALICIOUS URL DETECTED</div>
+                        <div class="result-details">
+                            <p><strong>URL:</strong> ${data.url}</p>
+                            <p><strong>Threat Level:</strong> <span class="badge malicious">MALICIOUS</span></p>
+                            <p><strong>Recommendation:</strong> <span class="badge malicious">${data.recommendation}</span></p>
+                            <p><strong>Sources:</strong> ${data.sources.join(', ')}</p>
+                            <p><strong>Action:</strong> ${data.action}</p>
+                            <p style="margin-top: 10px; font-size: 12px; color: #666;">
+                                Checked at: ${new Date(data.checked_at).toLocaleString()}
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <div class="result-title"> URL is Safe</div>
+                        <div class="result-details">
+                            <p><strong>URL:</strong> ${data.url}</p>
+                            <p><strong>Threat Level:</strong> <span class="badge safe">SAFE</span></p>
+                            <p><strong>Recommendation:</strong> <span class="badge safe">${data.recommendation}</span></p>
+                            <p><strong>Details:</strong> ${data.details}</p>
+                            <p style="margin-top: 10px; font-size: 12px; color: #666;">
+                                Checked at: ${new Date(data.checked_at).toLocaleString()}
+                            </p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                result.style.display = 'block';
+                result.className = 'result';
+                result.style.background = '#f8d7da';
+                result.innerHTML = `<div class="result-title" style="color: #721c24;"> Error</div>
+                                   <p style="color: #721c24;">${error.message}</p>`;
+            }
+        }
+
+        async function checkBulkURLs() {
+            const apiKey = document.getElementById('apiKey2').value;
+            const urlsText = document.getElementById('urlsToCheck').value;
+            const loading = document.getElementById('loading2');
+            const result = document.getElementById('result2');
+
+            const urls = urlsText.split('\n').filter(u => u.trim());
+
+            if (!apiKey || urls.length === 0) {
+                alert('Please enter API key and at least one URL');
+                return;
+            }
+
+            // Show loading
+            loading.style.display = 'block';
+            result.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/email-security/check-urls-bulk`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ urls })
+                });
+
+                const data = await response.json();
+                
+                // Hide loading
+                loading.style.display = 'none';
+
+                // Show result
+                result.style.display = 'block';
+                result.className = data.malicious_found > 0 ? 'result malicious' : 'result safe';
+
+                let resultHTML = '';
+                
+                if (data.malicious_found > 0) {
+                    resultHTML = `
+                        <div class="result-title"> ${data.malicious_found} MALICIOUS URL(S) FOUND</div>
+                        <div class="result-details">
+                            <p><strong>Summary:</strong> ${data.summary}</p>
+                            <p><strong>Recommendation:</strong> <span class="badge malicious">${data.recommendation}</span></p>
+                            <hr style="margin: 15px 0; border: none; border-top: 1px solid #ccc;">
+                            <p><strong>Detailed Results:</strong></p>
+                    `;
+                } else {
+                    resultHTML = `
+                        <div class="result-title"> All URLs are Safe</div>
+                        <div class="result-details">
+                            <p><strong>Summary:</strong> ${data.summary}</p>
+                            <p><strong>Recommendation:</strong> <span class="badge safe">${data.recommendation}</span></p>
+                            <hr style="margin: 15px 0; border: none; border-top: 1px solid #ccc;">
+                            <p><strong>Detailed Results:</strong></p>
+                    `;
+                }
+
+                // Add individual results
+                data.results.forEach((r, index) => {
+                    const badge = r.threat_level === 'malicious' ? 
+                        '<span class="badge malicious">MALICIOUS</span>' : 
+                        '<span class="badge safe">SAFE</span>';
+                    
+                    resultHTML += `
+                        <div style="margin: 10px 0; padding: 10px; background: white; border-radius: 4px;">
+                            <strong>${index + 1}. ${r.url}</strong><br>
+                            Status: ${badge}
+                            ${r.sources && r.sources.length > 0 ? `<br>Sources: ${r.sources.join(', ')}` : ''}
+                        </div>
+                    `;
+                });
+
+                resultHTML += `
+                        <p style="margin-top: 15px; font-size: 12px; color: #666;">
+                            Checked at: ${new Date(data.checked_at).toLocaleString()}
+                        </p>
+                    </div>
+                `;
+
+                result.innerHTML = resultHTML;
+            } catch (error) {
+                loading.style.display = 'none';
+                result.style.display = 'block';
+                result.className = 'result';
+                result.style.background = '#f8d7da';
+                result.innerHTML = `<div class="result-title" style="color: #721c24;"> Error</div>
+                                   <p style="color: #721c24;">${error.message}</p>`;
+            }
+        }
+
+        // Test with example phishing URL (commented out - uncomment to test)
+        // document.getElementById('urlToCheck').value = 'http://secure-login-verify.ru/paypal';
+    </script>
+</body>
+</html>
